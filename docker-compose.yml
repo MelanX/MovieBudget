@@ -1,8 +1,8 @@
 services:
-  movie-counter:
-    image: movie-counter:latest
+  movie-budget:
+    image: movie-budget:latest
     build: .
-    container_name: movie-counter
+    container_name: movie-budget
     ports:
       - "3000:3000"
     environment:
