@@ -5,7 +5,17 @@ import path from "path";
 const app = express();
 app.use(express.json());
 
+// ----------------------------
+// Runtime configuration
+// ----------------------------
+const PORT = Number(process.env.PORT ?? 3001); // dev default
 const DATA_DIR = process.env.DATA_DIR ?? "./data";
+const BUILD_DIR = process.env.BUILD_DIR ?? path.join(process.cwd(), "build");
+
+const DEFAULT_NEW_DELTA = Number(process.env.DEFAULT_NEW_DELTA ?? 10);
+const DEFAULT_REWATCH_DELTA = Number(process.env.DEFAULT_REWATCH_DELTA ?? 5);
+const DEFAULT_CURRENCY = process.env.DEFAULT_CURRENCY ?? "EUR";
+
 const HISTORY_PATH = path.join(DATA_DIR, "history.jsonl");
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -49,7 +59,15 @@ function calcBalance(entries: Entry[]) {
 
 app.get("/api/history", (_req, res) => {
     const entries = readEntries(200);
-    res.json({ balance: calcBalance(entries), entries });
+    res.json({
+        balance: calcBalance(entries),
+        entries,
+        defaults: {
+            newDelta: DEFAULT_NEW_DELTA,
+            rewatchDelta: DEFAULT_REWATCH_DELTA,
+            currency: DEFAULT_CURRENCY,
+        },
+    });
 });
 
 app.post("/api/add", async (req, res) => {
@@ -57,13 +75,39 @@ app.post("/api/add", async (req, res) => {
     const movie: string = req.body.movie;
     let delta: number | undefined = req.body.delta;
 
-    if (kind === "buy" && !delta) return res.status(400).json({ error: "missing delta for buy" });
-    if ((kind === "new" || kind === "rewatch") && !delta) delta = kind === "new" ? 10 : 5;
-    if (!delta) return res.status(400).json({ error: "invalid kind" });
+    if (!movie || typeof movie !== "string") {
+        return res.status(400).json({ error: "missing movie" });
+    }
+
+    // if client doesn't send delta for new/rewatch, use env defaults
+    if (kind === "buy") {
+        if (typeof delta !== "number" || !Number.isFinite(delta) || delta === 0) {
+            return res.status(400).json({ error: "missing delta for buy" });
+        }
+    } else if (kind === "new") {
+        if (typeof delta !== "number") delta = DEFAULT_NEW_DELTA;
+    } else if (kind === "rewatch") {
+        if (typeof delta !== "number") delta = DEFAULT_REWATCH_DELTA;
+    } else {
+        return res.status(400).json({ error: "invalid kind" });
+    }
+
+    if (typeof delta !== "number" || !Number.isFinite(delta) || delta === 0) {
+        return res.status(400).json({ error: "invalid delta" });
+    }
 
     const entry: Entry = { timestamp: nowIso(), kind, delta, movie };
     await appendEntry(entry);
     res.json({ ok: true });
 });
 
-app.listen(3001, () => console.log("API on :3001"));
+// ----------------------------
+// Serve built React app (Docker/prod)
+// Only enabled when BUILD_DIR exists
+// ----------------------------
+if (fs.existsSync(path.join(BUILD_DIR, "index.html"))) {
+    app.use(express.static(BUILD_DIR));
+    app.get("*", (_req, res) => res.sendFile(path.join(BUILD_DIR, "index.html")));
+}
+
+app.listen(PORT, () => console.log(`API/UI on :${PORT}`));

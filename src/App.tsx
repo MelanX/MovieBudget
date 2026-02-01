@@ -10,7 +10,8 @@ type HistoryEntry = {
     movie?: string;
 };
 
-type HistoryResponse = { balance: number; entries: HistoryEntry[] };
+type Defaults = { newDelta: number; rewatchDelta: number; currency: string };
+type HistoryResponse = { balance: number; entries: HistoryEntry[]; defaults?: Defaults };
 
 async function add(kind: Kind, delta: number, movie?: string) {
     await fetch("/api/add", {
@@ -30,6 +31,13 @@ function formatDate(ts: string): string {
     const d = new Date(ts);
     const pad = (v: number) => v.toString().padStart(2, "0");
     return `${ pad(d.getDate()) }.${ pad(d.getMonth() + 1) }.${ d.getFullYear() }`;
+}
+
+function currencySymbol(code: string): string {
+    if (code === "EUR") return "€";
+    if (code === "USD") return "$";
+    if (code === "GBP") return "£";
+    return code;
 }
 
 function tableLabelForKind(kind: Kind): React.JSX.Element {
@@ -58,6 +66,7 @@ export default function App() {
     const [ entries, setEntries ] = useState<HistoryEntry[]>([]);
     const [ loading, setLoading ] = useState<boolean>(true);
     const [ error, setError ] = useState<string | null>(null);
+    const [ defaults, setDefaults ] = useState<Defaults>({ newDelta: 10, rewatchDelta: 5, currency: "EUR" });
 
     // UI state
     const [detailsOpen, setDetailsOpen] = useState<boolean>(() => {
@@ -88,6 +97,7 @@ export default function App() {
             const data = await loadHistory();
             setBalance(data.balance);
             setEntries(data.entries ?? []);
+            if (data.defaults) setDefaults(data.defaults);
         } catch (e: any) {
             setError(e?.message ?? "Unknown error");
         } finally {
@@ -127,9 +137,9 @@ export default function App() {
         let computedDelta: number;
 
         if (activeKind === "new") {
-            computedDelta = 10.00;
+            computedDelta = defaults.newDelta;
         } else if (activeKind === "rewatch") {
-            computedDelta = 5.00;
+            computedDelta = defaults.rewatchDelta;
         } else {
             // buy: parse price and make delta negative
             const parsed = Number(String(price).replace(",", "."));
@@ -151,11 +161,12 @@ export default function App() {
     };
 
     const headline = activeKind ? `${ labelForKind(activeKind) }` : "";
+    const cur = currencySymbol(defaults.currency);
 
     return (
         <div className="App">
             <div className="container">
-                <div className="budget">{ loading ? "…" : `${ (balance.toFixed(2)).replace('.', ',') } €` }</div>
+                <div className="budget">{ loading ? "…" : `${ (balance.toFixed(2)).replace('.', ',') } ${cur}` }</div>
 
                 { error && <div className="error">{ error }</div> }
 
@@ -194,7 +205,7 @@ export default function App() {
                             {activeKind === "buy" && (
                                 <>
                                     <label className="label" htmlFor="price">
-                                        Preis (€)
+                                        Preis ({cur})
                                     </label>
                                     <input
                                         id="price"
@@ -210,10 +221,10 @@ export default function App() {
                             <div className="detailsHint">
                                 Buchung:{" "}
                                 {activeKind === "buy"
-                                    ? `-${price || "…"}€`
+                                    ? `-${price || "…"} ${cur}`
                                     : activeKind === "rewatch"
-                                        ? "+5 €"
-                                        : "+10 €"}
+                                        ? `+${defaults.rewatchDelta} ${cur}`
+                                        : `+${defaults.newDelta} ${cur}`}
                             </div>
                         </div>
 
@@ -253,7 +264,7 @@ export default function App() {
                                         <tr key={ `${ e.timestamp }-${ idx }` }>
                                             <td className="mono">{ formatDate(e.timestamp) }</td>
                                             <td>{tableLabelForKind(e.kind)}</td>
-                                            <td className="price">{ `${(e.delta > 0 ? `+ ${ e.delta }` : `- ${-e.delta}`).toString().replace('.', ',')} €` }</td>
+                                            <td className="price">{ `${(e.delta > 0 ? `+ ${ e.delta }` : `- ${-e.delta}`).toString().replace('.', ',')} ${cur}` }</td>
                                             <td className="movieCell">{ e.movie ?? "" }</td>
                                         </tr>
                                     )) }

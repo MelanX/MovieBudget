@@ -1,0 +1,17 @@
+services:
+  movie-counter:
+    image: movie-counter:latest
+    build: .
+    container_name: movie-counter
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: "/data"
+      BUILD_DIR: "/app/build"
+      DEFAULT_NEW_DELTA: "10"
+      DEFAULT_REWATCH_DELTA: "5"
+      DEFAULT_CURRENCY: "EUR"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

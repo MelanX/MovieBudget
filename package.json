@@ -4,13 +4,13 @@
   "private": true,
   "proxy": "http://localhost:3001",
   "dependencies": {
+    "express": "^4.22.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-scripts": "5.0.1",
     "typescript": "4.9.5"
   },
   "devDependencies": {
-    "express": "^4.22.1",
     "@types/express": "^4.17.25",
     "@types/node": "16.18.126",
     "@types/react": "^19.2.10",
@@ -21,7 +21,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "eject": "react-scripts eject",
-    "server": "ts-node -P tsconfig.server.json src/server.ts"
+    "server": "ts-node -P tsconfig.server.json src/server.ts",
+    "server:build": "tsc -p tsconfig.server.json --outDir dist",
+    "server:prod": "node dist/server.js"
   },
   "browserslist": {
     "production": [
