@@ -1,10 +1,8 @@
 services:
   movie-budget:
-    image: movie-budget:latest
-    build: .
-    container_name: movie-budget
+    image: ghcr.io/melanx/movie-budget:latest
     ports:
-      - "3000:3000"
+      - "3278:3000"
     environment:
       PORT: "3000"
       DATA_DIR: "/data"
