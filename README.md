@@ -1,46 +1,62 @@
-# Getting Started with Create React App
+# 🎬 Movie Budget
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Movie Budget is a small self-hosted web app to track your movie watching and spending.
 
-## Available Scripts
+You log:
+- new movies you watch
+- rewatches
+- movie purchases
 
-In the project directory, you can run:
+The app keeps a running balance so you can see how your movie hobby affects your budget. It adds money to the budget 
+when you watch or rewatch a movie. It's used for fixing my problem to buy too many movies.
 
-### `npm start`
+Simple. Private. Self-hosted.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+---
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## ✨ Features
 
-### `npm test`
+- Track watched movies & purchases
+- Automatic budget calculation
+- Configurable default values
+- Data stored in a simple file
+- Mobile friendly
+- Runs with Docker
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## 🚀 Run with Docker
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+docker compose up -d --build
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Open http://localhost:3000
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## ⚙️ Configuration
 
-### `npm run eject`
+You can change defaults using environment variables:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- DEFAULT_NEW_DELTA (default: 10)
+- DEFAULT_REWATCH_DELTA (default: 5)
+- DEFAULT_CURRENCY (default: EUR)
+- DATA_DIR (default: /data)
+- PORT (default: 3000)
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 💾 Data
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+All entries are stored in:
+`data/history.jsonl`
+One JSON entry per line.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## 🛠 Development
 
-## Learn More
+Frontend:
+```bash
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Backend:
+```bash
+npm run server
+```
