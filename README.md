@@ -39,6 +39,7 @@ You can change defaults using environment variables:
 
 - DEFAULT_NEW_DELTA (default: 10)
 - DEFAULT_REWATCH_DELTA (default: 5)
+- DEFAULT_MONTHLY_DELTA (default: 15, set to 0 to disable monthly addition)
 - DEFAULT_CURRENCY (default: EUR)
 - DATA_DIR (default: /data)
 - PORT (default: 3000)

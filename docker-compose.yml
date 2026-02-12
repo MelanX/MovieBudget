@@ -9,6 +9,7 @@ services:
       BUILD_DIR: "/app/build"
       DEFAULT_NEW_DELTA: "10"
       DEFAULT_REWATCH_DELTA: "5"
+      DEFAULT_MONTHLY_DELTA: "15"
       DEFAULT_CURRENCY: "EUR"
     volumes:
       - ./data:/data

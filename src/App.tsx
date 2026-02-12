@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-type Kind = "new" | "rewatch" | "buy";
+type ActionKind = "new" | "rewatch" | "buy";
+type EntryKind = ActionKind | "monthly";
 
 type HistoryEntry = {
     timestamp: string;
-    kind: Kind;
+    kind: EntryKind;
     delta: number;
     movie?: string;
 };
@@ -13,7 +14,7 @@ type HistoryEntry = {
 type Defaults = { newDelta: number; rewatchDelta: number; currency: string };
 type HistoryResponse = { balance: number; entries: HistoryEntry[]; defaults?: Defaults };
 
-async function add(kind: Kind, delta: number, movie?: string) {
+async function add(kind: ActionKind, delta: number, movie?: string) {
     await fetch("/api/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -40,13 +41,15 @@ function currencySymbol(code: string): string {
     return code;
 }
 
-function tableLabelForKind(kind: Kind): React.JSX.Element {
+function tableLabelForKind(kind: EntryKind): React.JSX.Element {
     const cls =
         kind === "new"
             ? "fa-regular fa-eye"
             : kind === "rewatch"
                 ? "fa-solid fa-repeat"
-                : "fa-solid fa-money-bill-1";
+                : kind === "monthly"
+                    ? "fa-regular fa-calendar-plus"
+                    : "fa-solid fa-money-bill-1";
 
     return (
         <span className="iconCell">
@@ -55,7 +58,7 @@ function tableLabelForKind(kind: Kind): React.JSX.Element {
     );
 }
 
-function labelForKind(kind: Kind): string {
+function labelForKind(kind: ActionKind): string {
     if (kind === "new") return "Neu geschaut";
     if (kind === "rewatch") return "Rewatch";
     return "Kauf";
@@ -72,7 +75,7 @@ export default function App() {
     const [detailsOpen, setDetailsOpen] = useState<boolean>(() => {
         return window.innerWidth > window.innerHeight;
     });
-    const [ activeKind, setActiveKind ] = useState<Kind | null>(null);
+    const [ activeKind, setActiveKind ] = useState<ActionKind | null>(null);
     const [ movieName, setMovieName ] = useState<string>("");
     const [price, setPrice] = useState<string>("");
 
@@ -113,7 +116,7 @@ export default function App() {
         return entries.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp));
     }, [entries]);
 
-    const openAction = (kind: Kind) => {
+    const openAction = (kind: ActionKind) => {
         setActiveKind(kind);
         setMovieName("");
         setPrice("");
